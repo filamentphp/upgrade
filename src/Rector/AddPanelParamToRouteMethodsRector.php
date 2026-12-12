@@ -14,6 +14,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PHPStan\Analyser\Scope;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Node\BetterNodeFinder;
@@ -24,7 +25,7 @@ use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 class AddPanelParamToRouteMethodsRector extends AbstractRector
 {
     public function __construct(
-        protected BetterNodeFinder $betterNodeFinder
+        protected BetterNodeFinder $betterNodeFinder,
     ) {}
 
     public function getRuleDefinition(): RuleDefinition
@@ -34,13 +35,13 @@ class AddPanelParamToRouteMethodsRector extends AbstractRector
             [
                 new CodeSample(
                     'Page::getRoutePath();',
-                    'Page::getRoutePath(Filament\Facades\Filament::getCurrentOrDefaultPanel());'
+                    'Page::getRoutePath(Filament\Facades\Filament::getCurrentOrDefaultPanel());',
                 ),
                 new CodeSample(
                     'Page::prependClusterSlug($slug);',
-                    'Page::prependClusterSlug(Filament\Facades\Filament::getCurrentOrDefaultPanel(), $slug);'
+                    'Page::prependClusterSlug(Filament\Facades\Filament::getCurrentOrDefaultPanel(), $slug);',
                 ),
-            ]
+            ],
         );
     }
 
@@ -60,6 +61,9 @@ class AddPanelParamToRouteMethodsRector extends AbstractRector
         return [StaticCall::class];
     }
 
+    /**
+     * @param  StaticCall  $node
+     */
     public function refactor(Node $node): ?Node
     {
         if ((! $node instanceof StaticCall) || (! $node->name instanceof Identifier) || $node->isFirstClassCallable()) {
@@ -87,7 +91,7 @@ class AddPanelParamToRouteMethodsRector extends AbstractRector
             default => null,
         };
 
-        if (($ownerType === null) || (! $ownerType->isSuperTypeOf($receiverType)->yes())) {
+        if ((! $ownerType instanceof Type) || (! $ownerType->isSuperTypeOf($receiverType)->yes())) {
             return null;
         }
 

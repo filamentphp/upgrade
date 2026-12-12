@@ -26,7 +26,7 @@ use Rector\Reflection\ClassReflectionAnalyzer;
 class ConvertStaticConfigurationToConfigureUsingFunction extends AbstractRector
 {
     public function __construct(
-        private ClassReflectionAnalyzer $classReflectionAnalyzer,
+        private readonly ClassReflectionAnalyzer $classReflectionAnalyzer,
     ) {}
 
     /**
@@ -80,6 +80,9 @@ class ConvertStaticConfigurationToConfigureUsingFunction extends AbstractRector
         return [Expression::class];
     }
 
+    /**
+     * @param  Expression  $node
+     */
     public function refactor(Node $node): ?Expression
     {
         if (! ($node instanceof Expression)) {
